@@ -32,6 +32,10 @@
   const end=()=>{cancelAnimationFrame(timer);fill.style.width='0';button.classList.remove('is-holding')};
   button.addEventListener('pointerdown',e=>{if(button.disabled)return;e.preventDefault();complete=false;const start=performance.now();button.classList.add('is-holding');const tick=()=>{const p=clamp((performance.now()-start)/850,0,1);fill.style.width=(p*100)+'%';if(p>=1){complete=true;button.classList.remove('is-holding');button.dataset.holdComplete='true';button.click();button.dataset.holdComplete='false';complete=false;return}timer=requestAnimationFrame(tick)};timer=requestAnimationFrame(tick)});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>button.addEventListener(ev,end));
+  let keyTimer=0;
+  button.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();const start=performance.now();button.classList.add('is-holding');const tick=()=>{const p=clamp((performance.now()-start)/850,0,1);fill.style.width=(p*100)+'%';if(p>=1){button.dataset.holdComplete='true';button.click();button.dataset.holdComplete='false';button.classList.remove('is-holding');fill.style.width='0';return}keyTimer=requestAnimationFrame(tick)};keyTimer=requestAnimationFrame(tick)}});
+  button.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){cancelAnimationFrame(keyTimer);if(button.dataset.holdComplete!=='true'){fill.style.width='0';button.classList.remove('is-holding')}}});
+
   button.addEventListener('click',e=>{if(button.dataset.holdComplete==='true')return;if(!complete){e.preventDefault();e.stopImmediatePropagation()}},{capture:true});
  });
  document.querySelectorAll('[data-progress-button],form button[type="submit"]').forEach(button=>{button.classList.add('ww-progress-button');const fill=document.createElement('span');fill.className='ww-progress-fill';button.prepend(fill);button.addEventListener('click',()=>{button.setAttribute('aria-busy','true');fill.style.width='82%';const reset=()=>{button.removeAttribute('aria-busy');fill.style.width='0'};button.addEventListener('ww:complete',reset,{once:true});button.addEventListener('ww:error',reset,{once:true})})});
