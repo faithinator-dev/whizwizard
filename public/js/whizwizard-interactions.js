@@ -30,7 +30,7 @@
  document.querySelectorAll('[data-hold-confirm]').forEach(button=>{
   button.classList.add('ww-hold-confirm');let timer=0,complete=false;const fill=document.createElement('span');fill.className='ww-hold-progress';button.prepend(fill);
   const end=()=>{cancelAnimationFrame(timer);fill.style.width='0';button.classList.remove('is-holding')};
-  button.addEventListener('pointerdown',e=>{if(button.disabled)return;e.preventDefault();complete=false;const start=performance.now();button.classList.add('is-holding');const tick=()=>{const p=clamp((performance.now()-start)/850,0,1);fill.style.width=(p*100)+'%';if(p>=1){complete=true;button.classList.remove('is-holding');button.dataset.holdComplete='true';button.click();button.dataset.holdComplete='false';return}timer=requestAnimationFrame(tick)};timer=requestAnimationFrame(tick)});
+  button.addEventListener('pointerdown',e=>{if(button.disabled)return;e.preventDefault();complete=false;const start=performance.now();button.classList.add('is-holding');const tick=()=>{const p=clamp((performance.now()-start)/850,0,1);fill.style.width=(p*100)+'%';if(p>=1){complete=true;button.classList.remove('is-holding');button.dataset.holdComplete='true';button.click();button.dataset.holdComplete='false';complete=false;return}timer=requestAnimationFrame(tick)};timer=requestAnimationFrame(tick)});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>button.addEventListener(ev,end));
   button.addEventListener('click',e=>{if(button.dataset.holdComplete==='true')return;if(!complete){e.preventDefault();e.stopImmediatePropagation()}},{capture:true});
  });
